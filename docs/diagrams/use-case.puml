@@ -1,0 +1,102 @@
+@startuml use-case
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F5F8FF
+  BorderColor #3B5BA9
+}
+
+actor "Гість" as Guest
+actor "Студент" as Student
+actor "Викладач" as Teacher
+actor "Адміністратор\n(деканат)" as Admin
+actor "Система\n(планувальник подій)" as System
+
+Student -|> Guest
+Teacher -|> Guest
+Admin -|> Guest
+
+rectangle "Система обліку студентів у ВНЗ" {
+  usecase "Авторизуватися" as UC_Login
+
+  package "Кабінет студента" {
+    usecase "Переглянути профіль" as UC_Profile
+    usecase "Переглянути оцінки\n(залікова книжка)" as UC_MyGrades
+    usecase "Переглянути середній бал" as UC_MyGpa
+    usecase "Переглянути академічні\nзаборгованості" as UC_MyDebts
+    usecase "Переглянути розклад групи" as UC_MySchedule
+    usecase "Отримати сповіщення" as UC_Notif
+  }
+
+  package "Кабінет викладача" {
+    usecase "Переглянути свої\nдисципліни та групи" as UC_MyAssign
+    usecase "Виставити оцінку\n(залік / іспит)" as UC_Grade
+    usecase "Перескласти\nзаборгованість" as UC_Retake
+    usecase "Переглянути свій розклад" as UC_TSchedule
+    usecase "Переглянути статистику\nсвоїх груп" as UC_TStats
+  }
+
+  package "Адмін-панель" {
+    usecase "Керувати студентами" as UC_Students
+    usecase "Керувати викладачами" as UC_Teachers
+    usecase "Керувати предметами" as UC_Subjects
+    usecase "Керувати факультетами,\nспеціальностями, групами" as UC_Struct
+    usecase "Призначити викладача\nна предмет для групи" as UC_Assign
+    usecase "Сформувати розклад" as UC_Schedule
+    usecase "Автоматично згенерувати\nрозклад" as UC_AutoSchedule
+    usecase "Змінити статус студента\n(відрахувати / поновити)" as UC_Status
+    usecase "Налаштувати систему\n(метод розрахунку балу,\nліміт спроб)" as UC_Settings
+  }
+
+  package "Звіти" {
+    usecase "Успішність за групами\nта курсами" as UC_RepPerf
+    usecase "Статистика по викладачах" as UC_RepTeach
+    usecase "Звіт про академічні борги" as UC_RepDebt
+    usecase "Експортувати звіт у CSV" as UC_Export
+  }
+
+  usecase "Перевірити коректність\nоцінки" as UC_Validate
+  usecase "Перерахувати середній бал" as UC_Gpa
+  usecase "Оновити заборгованості\nта статус студента" as UC_Debt
+}
+
+Guest --> UC_Login
+
+Student --> UC_Profile
+Student --> UC_MyGrades
+Student --> UC_MyGpa
+Student --> UC_MyDebts
+Student --> UC_MySchedule
+Student --> UC_Notif
+
+Teacher --> UC_MyAssign
+Teacher --> UC_Grade
+Teacher --> UC_TSchedule
+Teacher --> UC_TStats
+UC_Retake .> UC_Grade : <<extend>>
+
+UC_Grade ..> UC_Validate : <<include>>
+UC_Grade ..> UC_Gpa : <<include>>
+UC_Grade ..> UC_Debt : <<include>>
+
+Admin --> UC_Students
+Admin --> UC_Teachers
+Admin --> UC_Subjects
+Admin --> UC_Struct
+Admin --> UC_Assign
+Admin --> UC_Schedule
+Admin --> UC_Status
+Admin --> UC_Settings
+Admin --> UC_RepPerf
+Admin --> UC_RepTeach
+Admin --> UC_RepDebt
+Admin --> UC_Grade
+UC_AutoSchedule .> UC_Schedule : <<extend>>
+UC_Export .> UC_RepPerf : <<extend>>
+UC_Export .> UC_RepDebt : <<extend>>
+UC_Export .> UC_RepTeach : <<extend>>
+
+System --> UC_Notif
+System --> UC_Debt
+@enduml
