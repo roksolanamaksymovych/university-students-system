@@ -1,0 +1,134 @@
+@startuml er
+hide circle
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5BA9
+  HeaderBackgroundColor #E8EEFB
+}
+
+entity faculties {
+  * id : INTEGER <<PK>>
+  --
+  name : VARCHAR(200) <<UQ>>
+  code : VARCHAR(20) <<UQ>>
+}
+entity specialties {
+  * id : INTEGER <<PK>>
+  --
+  code : VARCHAR(20)
+  name : VARCHAR(200)
+  faculty_id : INTEGER <<FK>>
+}
+entity groups {
+  * id : INTEGER <<PK>>
+  --
+  name : VARCHAR(30) <<UQ>>
+  course : INTEGER
+  specialty_id : INTEGER <<FK>>
+}
+entity students {
+  * id : INTEGER <<PK>>
+  --
+  last_name, first_name, middle_name
+  record_book : VARCHAR(20) <<UQ>>
+  email, phone
+  group_id : INTEGER <<FK>>
+  status : ENUM(active, debtor, expelled)
+  gpa : FLOAT
+}
+entity teachers {
+  * id : INTEGER <<PK>>
+  --
+  last_name, first_name, middle_name
+  position : VARCHAR(100)
+  department : VARCHAR(200)
+  email
+}
+entity subjects {
+  * id : INTEGER <<PK>>
+  --
+  name : VARCHAR(200)
+  credits : FLOAT
+  hours : INTEGER
+  assessment_type : ENUM(exam, credit)
+}
+entity teaching_assignments {
+  * id : INTEGER <<PK>>
+  --
+  subject_id : INTEGER <<FK>>
+  teacher_id : INTEGER <<FK>>
+  group_id : INTEGER <<FK>>
+  semester : INTEGER
+  pairs_per_week : INTEGER
+  UQ(subject_id, group_id, semester)
+}
+entity grades {
+  * id : INTEGER <<PK>>
+  --
+  student_id : INTEGER <<FK>>
+  assignment_id : INTEGER <<FK>>
+  score : INTEGER
+  ects : VARCHAR(2)
+  national : VARCHAR(30)
+  passed : BOOLEAN
+  attempt : INTEGER
+  graded_on : DATE
+}
+entity academic_debts {
+  * id : INTEGER <<PK>>
+  --
+  student_id : INTEGER <<FK>>
+  assignment_id : INTEGER <<FK>>
+  status : ENUM(open, closed)
+  opened_on : DATE
+  closed_on : DATE
+}
+entity schedule_entries {
+  * id : INTEGER <<PK>>
+  --
+  assignment_id : INTEGER <<FK>>
+  day_of_week : INTEGER
+  pair_number : INTEGER
+  week_type : ENUM(all, odd, even)
+  room : VARCHAR(20)
+  lesson_type : VARCHAR(20)
+}
+entity users {
+  * id : INTEGER <<PK>>
+  --
+  username : VARCHAR(50) <<UQ>>
+  password_hash : VARCHAR(200)
+  role : ENUM(admin, teacher, student)
+  student_id : INTEGER <<FK>>
+  teacher_id : INTEGER <<FK>>
+}
+entity notifications {
+  * id : INTEGER <<PK>>
+  --
+  student_id : INTEGER <<FK>>
+  message : TEXT
+  created_at : DATETIME
+  is_read : BOOLEAN
+}
+entity system_settings {
+  * key : VARCHAR(50) <<PK>>
+  --
+  value : VARCHAR(200)
+}
+
+faculties ||--o{ specialties
+specialties ||--o{ groups
+groups ||--o{ students
+groups ||--o{ teaching_assignments
+subjects ||--o{ teaching_assignments
+teachers ||--o{ teaching_assignments
+students ||--o{ grades
+teaching_assignments ||--o{ grades
+students ||--o{ academic_debts
+teaching_assignments ||--o{ academic_debts
+teaching_assignments ||--o{ schedule_entries
+students |o--o| users
+teachers |o--o| users
+students ||--o{ notifications
+@enduml
