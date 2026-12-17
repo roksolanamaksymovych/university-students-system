@@ -234,7 +234,7 @@ class AcademicDebtReport(Report):
         return {
             "Заборгованостей": len(rows),
             "Студентів із заборгованостями": len({r["record_book"] for r in rows}),
-            "Останній шанс (вичерпано всі спроби, крім однієї)": sum(
+            "Залишилась остання спроба": sum(
                 1 for r in rows if r["status"] == "відкрита" and int(r["attempts"].split()[0]) >= max_attempts - 1),
             "Найпроблемніша дисципліна": f"{worst[0]} ({worst[1]})" if worst else "—",
         }
