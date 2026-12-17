@@ -84,4 +84,15 @@ def register_listeners(bus: EventBus) -> EventBus:
     bus.subscribe(DebtOpened, notifier)
     bus.subscribe(DebtClosed, notifier)
     bus.subscribe(StudentStatusChanged, notifier)
+    register_report_cache_invalidation(bus)
     return bus
+
+
+def register_report_cache_invalidation(bus: EventBus) -> None:
+    """Кеш звітів скидається після будь-якої зміни даних."""
+    from app.events.events import DataChanged
+    from app.reports.decorators import ReportCacheInvalidator
+
+    invalidator = ReportCacheInvalidator()
+    for event_type in (GradeRecorded, DebtOpened, DebtClosed, StudentStatusChanged, DataChanged):
+        bus.subscribe(event_type, invalidator)
