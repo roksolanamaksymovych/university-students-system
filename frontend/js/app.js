@@ -5,8 +5,15 @@ const App = {
       ["Кабінет", [["#/", "Головна", () => StudentViews.dashboard], ["#/grades", "Залікова книжка", () => StudentViews.grades],
         ["#/schedule", "Розклад", () => StudentViews.schedule], ["#/notifications", "Сповіщення", () => StudentViews.notifications]]],
     ],
-    teacher: [],
+    teacher: [
+      ["Кабінет викладача", [["#/", "Мої дисципліни", () => TeacherViews.assignments], ["#/journal", "Журнал оцінювання", () => TeacherViews.journal],
+        ["#/schedule", "Мій розклад", () => TeacherViews.schedule], ["#/stats", "Статистика", () => TeacherViews.stats]]],
+    ],
     admin: [],
+  },
+
+  param(name) {
+    return new URLSearchParams(location.hash.split("?")[1] || "").get(name);
   },
 
   routes() {
