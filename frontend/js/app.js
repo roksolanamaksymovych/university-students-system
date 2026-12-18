@@ -8,6 +8,7 @@ const App = {
     teacher: [
       ["Кабінет викладача", [["#/", "Мої дисципліни", () => TeacherViews.assignments], ["#/journal", "Журнал оцінювання", () => TeacherViews.journal],
         ["#/schedule", "Мій розклад", () => TeacherViews.schedule], ["#/stats", "Статистика", () => TeacherViews.stats]]],
+      ["Аналітика", [["#/reports", "Звіти", () => ReportViews.reports]]],
     ],
     admin: [
       ["Огляд", [["#/", "Панель деканату", () => AdminViews.dashboard]]],
@@ -17,6 +18,7 @@ const App = {
       ["Навчальний процес", [["#/assignments", "Навчальні доручення", () => AdminViews.assignments], ["#/journal", "Журнал", () => AdminViews.journal],
         ["#/grades", "Оцінки", () => AdminViews.grades], ["#/debts", "Заборгованості", () => AdminViews.debts],
         ["#/schedule", "Розклад", () => AdminViews.schedule]]],
+      ["Аналітика", [["#/reports", "Звіти", () => ReportViews.reports]]],
       ["Система", [["#/settings", "Налаштування", () => AdminViews.settings]]],
     ],
   },
