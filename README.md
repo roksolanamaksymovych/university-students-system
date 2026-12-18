@@ -102,4 +102,3 @@ Singleton, Factory Method, Builder, Facade, Decorator, Adapter, Strategy, State,
 1. [Аналіз предметної області та Use Case](docs/01-analysis.md)
 2. [Проєктування: архітектура, БД, діаграма класів, патерни, SOLID/GRASP, REST API](docs/02-design.md)
 3. [Реалізація: технології, модулі, результати](docs/03-implementation.md)
-4. [Звіт до курсової роботи (Word)](docs/Звіт_курсова_варіант16.docx)
