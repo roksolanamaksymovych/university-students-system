@@ -21,7 +21,7 @@ const TeacherViews = {
     const a = j.assignment;
     const graded = j.rows.filter((r) => r.attempts.length);
     const avg = graded.length ? graded.reduce((s, r) => s + r.final_score, 0) / graded.length : null;
-    el.innerHTML = `<div class="page-head"><div><a href="#/">← до дисциплін</a><h1>${esc(a.subject_name)}</h1>
+    el.innerHTML = `<div class="page-head"><div><a href="javascript:history.back()">← назад</a><h1>${esc(a.subject_name)}</h1>
         <div class="muted">Група ${esc(a.group_name)} · ${a.semester} семестр · ${ASSESS[a.assessment_type]} · прохідний бал ${j.pass_threshold} · спроб: ${j.max_attempts}</div></div></div>
       ${tiles([
         { label: "Студентів", value: j.rows.length },

@@ -9,8 +9,19 @@ const App = {
       ["Кабінет викладача", [["#/", "Мої дисципліни", () => TeacherViews.assignments], ["#/journal", "Журнал оцінювання", () => TeacherViews.journal],
         ["#/schedule", "Мій розклад", () => TeacherViews.schedule], ["#/stats", "Статистика", () => TeacherViews.stats]]],
     ],
-    admin: [],
+    admin: [
+      ["Огляд", [["#/", "Панель деканату", () => AdminViews.dashboard]]],
+      ["Облік", [["#/students", "Студенти", () => AdminViews.students], ["#/student", "Картка студента", () => AdminViews.student],
+        ["#/teachers", "Викладачі", () => AdminViews.teachers], ["#/subjects", "Предмети", () => AdminViews.subjects],
+        ["#/structure", "Факультети та групи", () => AdminViews.structure]]],
+      ["Навчальний процес", [["#/assignments", "Навчальні доручення", () => AdminViews.assignments], ["#/journal", "Журнал", () => AdminViews.journal],
+        ["#/grades", "Оцінки", () => AdminViews.grades], ["#/debts", "Заборгованості", () => AdminViews.debts],
+        ["#/schedule", "Розклад", () => AdminViews.schedule]]],
+      ["Система", [["#/settings", "Налаштування", () => AdminViews.settings]]],
+    ],
   },
+
+  hidden: ["#/student", "#/journal"],
 
   param(name) {
     return new URLSearchParams(location.hash.split("?")[1] || "").get(name);
@@ -54,7 +65,7 @@ const App = {
         <nav class="sidebar">
           <div class="brand">Облік студентів ВНЗ<small>${roleTitle}</small></div>
           ${this.menus[Api.user.role].map(([section, items]) => `<div class="section">${section}</div>` +
-            items.map(([hash, title]) => `<a href="${hash}" class="${hash === path ? "active" : ""}">${title}</a>`).join("")).join("")}
+            items.filter(([hash]) => !this.hidden.includes(hash)).map(([hash, title]) => `<a href="${hash}" class="${hash === path ? "active" : ""}">${title}</a>`).join("")).join("")}
           <div class="user">${esc(Api.user.display_name)}<br><span style="opacity:.7">${esc(Api.user.username)}</span>
             <button id="logout">Вийти</button></div>
         </nav>
