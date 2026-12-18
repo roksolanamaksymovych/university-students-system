@@ -30,8 +30,8 @@
 
 ```bash
 # 1. Клонувати репозиторій
-git clone <посилання-на-репозиторій>
-cd course-work
+git clone https://github.com/roksolanamaksymovych/university-students-system.git
+cd university-students-system
 
 # 2. Створити віртуальне середовище та встановити залежності
 python3 -m venv .venv
