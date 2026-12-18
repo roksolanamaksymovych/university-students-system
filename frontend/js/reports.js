@@ -43,7 +43,7 @@ const ReportViews = {
       <div class="filters">${list.map((x) => `<a class="btn ${x.code === code ? "primary" : ""}" href="#/reports?code=${x.code}">${esc(x.title)}</a>`).join("")}</div>
       <h2>${esc(r.title)}</h2>
       <form class="filters" id="filters">${(REPORT_FILTERS[code] || []).map(filterField).join("")}<button class="primary">Сформувати</button></form>
-      ${tiles(Object.entries(r.summary).map(([label, value]) => ({ label, value: typeof value === "number" ? fmt(value, 2) : esc(value ?? "—") })))}
+      ${tiles(Object.entries(r.summary).map(([label, value]) => ({ label, value: typeof value === "number" ? fmt(value, 2) : esc(value ?? "—"), text: typeof value === "string" && value.length > 6 })))}
       ${table(columns, r.rows, "За вибраними параметрами даних немає")}`;
 
     el.querySelector("#filters").onsubmit = (e) => {

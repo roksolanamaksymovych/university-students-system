@@ -215,7 +215,7 @@ class AcademicDebtReport(Report):
                 "subject": d.assignment.subject.name,
                 "teacher": d.assignment.teacher.full_name,
                 "semester": d.assignment.semester,
-                "opened_on": d.opened_on.isoformat(),
+                "opened_on": d.opened_on.strftime("%d.%m.%Y"),
                 "days_open": (end - d.opened_on).days,
                 "attempts": f"{used} з {max_attempts}",
                 "status": "відкрита" if d.status == DebtStatus.OPEN else "закрита",

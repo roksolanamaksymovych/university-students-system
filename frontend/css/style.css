@@ -42,6 +42,7 @@ a { color: var(--accent); }
 .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
 .tile .label { color: var(--text-secondary); font-size: 12px; }
 .tile .value { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.tile .value.text { font-size: 15px; font-weight: 600; line-height: 1.35; }
 .tile .hint { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
 
 /* tables */
@@ -114,3 +115,5 @@ input:focus, select:focus { outline: 2px solid #9fb4e6; border-color: var(--acce
 .notif .time { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .two-col, .form-grid { grid-template-columns: 1fr; } }
+.filters select { max-width: 280px; }
+td .actions { flex-wrap: nowrap; }

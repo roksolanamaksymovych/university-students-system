@@ -43,7 +43,7 @@ def teacher(client):
 
 @pytest.fixture(scope="session")
 def student(client):
-    return _login(client, "pz250101", "student123")
+    return _login(client, "pz230301", "student123")
 
 
 @pytest.fixture

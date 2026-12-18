@@ -45,7 +45,7 @@ const App = {
           <button class="primary" type="submit">Увійти</button>
         </form>
         <div class="demo muted">Демо-доступ:<br>адміністратор — <code>admin</code> / <code>admin123</code><br>
-          викладач — <code>petrenko</code> / <code>teacher123</code><br>студент — <code>pz250101</code> / <code>student123</code></div>
+          викладач — <code>petrenko</code> / <code>teacher123</code><br>студент — <code>pz230301</code> / <code>student123</code></div>
       </div></div>`;
     document.getElementById("login-form").onsubmit = async (e) => {
       e.preventDefault();

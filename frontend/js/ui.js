@@ -25,7 +25,7 @@ function scoreBar(value, max = 100) {
 
 function tiles(items) {
   return `<div class="tiles">${items.map((t) => `
-    <div class="tile"><div class="label">${esc(t.label)}</div><div class="value">${t.value ?? "—"}</div>${t.hint ? `<div class="hint">${esc(t.hint)}</div>` : ""}</div>`).join("")}</div>`;
+    <div class="tile"><div class="label">${esc(t.label)}</div><div class="value ${t.text ? "text" : ""}">${t.value ?? "—"}</div>${t.hint ? `<div class="hint">${esc(t.hint)}</div>` : ""}</div>`).join("")}</div>`;
 }
 
 // columns: [{title, key | render(row), cls}]
