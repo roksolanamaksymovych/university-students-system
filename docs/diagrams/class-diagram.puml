@@ -1,0 +1,330 @@
+@startuml class-diagram
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam classFontStyle bold
+skinparam ArrowColor #555555
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+left to right direction
+
+legend top left
+  |= Колір |= GoF-патерн |
+  |<#F8BBD0>| Singleton |
+  |<#BCAAA4>| Factory Method |
+  |<#FFF59D>| Strategy |
+  |<#B3E5FC>| State |
+  |<#FFCC80>| Chain of Responsibility |
+  |<#A5D6A7>| Observer |
+  |<#CE93D8>| Facade |
+  |<#FFAB91>| Builder |
+  |<#E6EE9C>| Template Method |
+  |<#80DEEA>| Decorator |
+  |<#B0BEC5>| Adapter |
+  |<#FFFFFF>| Сутності / сервіси |
+endlegend
+
+package "core" {
+  class SingletonMeta <<metaclass>> #F8BBD0 {
+    - _instances : dict
+    - _lock : RLock
+    + __call__(*args)
+  }
+  class AppConfig #F8BBD0 {
+    + database_url : str
+    + secret_key : str
+    + token_ttl_seconds : int
+  }
+  class Database #F8BBD0 {
+    + engine
+    + session() : Session
+    + create_all()
+  }
+}
+
+package "models (ORM)" {
+  class Faculty {
+    name
+    code
+  }
+  class Specialty {
+    code
+    name
+  }
+  class Group {
+    name
+    course
+  }
+  class Student {
+    last_name; first_name; record_book
+    status : StudentStatus
+    gpa : float
+    + full_name
+  }
+  class Teacher {
+    last_name
+    position
+    department
+  }
+  class Subject {
+    name
+    credits
+    assessment_type
+  }
+  class TeachingAssignment {
+    semester
+    pairs_per_week
+  }
+  class Grade {
+    score
+    ects
+    national
+    passed
+    attempt
+  }
+  class AcademicDebt {
+    status
+    opened_on
+    closed_on
+  }
+  class ScheduleEntry {
+    day_of_week
+    pair_number
+    week_type
+    room
+  }
+  class User {
+    username
+    role
+  }
+  class Notification {
+    message
+    is_read
+  }
+}
+
+package "domain" {
+  abstract class AssessmentCreator #BCAAA4 {
+    + {abstract} create_assessment() : Assessment
+    + evaluate(score) : GradeResult
+  }
+  class ExamAssessmentCreator #BCAAA4
+  class CreditAssessmentCreator #BCAAA4
+  abstract class Assessment #BCAAA4 {
+    + evaluate(score) : GradeResult
+    + {abstract} national_grade(score, passed)
+  }
+  class ExamAssessment #BCAAA4
+  class CreditAssessment #BCAAA4
+
+  class GpaCalculator #FFF59D {
+    - _strategy : GpaStrategy
+    + calculate(items) : float
+  }
+  interface GpaStrategy #FFF59D {
+    + calculate(items) : float
+  }
+  class ArithmeticMeanStrategy #FFF59D
+  class CreditWeightedStrategy #FFF59D
+
+  class StudentContext #B3E5FC {
+    - _state : StudentState
+    + transition_to(state)
+    + on_debt_opened()
+    + on_debts_cleared()
+    + expel() / reinstate()
+  }
+  abstract class StudentState #B3E5FC {
+    + {abstract} can_receive_grades()
+  }
+  class ActiveState #B3E5FC
+  class DebtorState #B3E5FC
+  class ExpelledState #B3E5FC
+
+  abstract class GradeValidator #FFCC80 {
+    - _next : GradeValidator
+    + set_next(h) : GradeValidator
+    + handle(request)
+    + {abstract} check(request)
+  }
+  class ScoreRangeValidator #FFCC80
+  class StudentStatusValidator #FFCC80
+  class GroupMembershipValidator #FFCC80
+  class AlreadyPassedValidator #FFCC80
+  class AttemptLimitValidator #FFCC80
+}
+
+package "events" {
+  class EventBus #A5D6A7 {
+    - _listeners : dict
+    + subscribe(type, listener)
+    + publish(event)
+  }
+  interface EventListener #A5D6A7 {
+    + handle(event)
+  }
+  class DebtTracker #A5D6A7
+  class GpaRecalculator #A5D6A7
+  class StudentNotifier #A5D6A7
+  class ReportCacheInvalidator #A5D6A7
+}
+
+package "services" {
+  class AcademicFacade #CE93D8 {
+    + record_grade(data, actor) : Grade
+    + delete_grade(id)
+    + transcript(student_id)
+    + journal(assignment_id, actor)
+    + dashboard()
+  }
+  class GpaService
+  class SettingsService
+  class StudentService {
+    + change_status(id, action)
+  }
+  class ScheduleService
+}
+
+package "schedule" {
+  class ScheduleBuilder #FFAB91 {
+    + lesson(a) : ScheduleBuilder
+    + on(day, pair, week) : ScheduleBuilder
+    + in_room(room) : ScheduleBuilder
+    + kind(type) : ScheduleBuilder
+    + add() : ScheduleBuilder
+    + build() : List<ScheduleEntry>
+  }
+  class ScheduleDirector #FFAB91 {
+    + generate_for_group(group, semester)
+  }
+}
+
+package "reports" {
+  abstract class Report #E6EE9C {
+    + generate(session, params) : ReportData
+    + {abstract} collect()
+    + {abstract} build_rows()
+    + sort_rows()
+    + summarize()
+  }
+  class GroupPerformanceReport #E6EE9C
+  class CoursePerformanceReport #E6EE9C
+  class TeacherStatisticsReport #E6EE9C
+  class AcademicDebtReport #E6EE9C
+  class ReportFactory {
+    + {static} create(code) : Report
+  }
+  abstract class ReportDecorator #80DEEA {
+    - _wrapped : Report
+  }
+  class CachedReport #80DEEA
+  class TimedReport #80DEEA
+  class ReportCache #F8BBD0
+  interface ReportExporter #B0BEC5 {
+    + export(report) : ExportedFile
+  }
+  class CsvExportAdapter #B0BEC5
+  class JsonExportAdapter #B0BEC5
+  class "csv.writer" as csvwriter <<adaptee>> #ECEFF1
+  class "json" as jsonmod <<adaptee>> #ECEFF1
+}
+
+' ---- сутності ----
+Faculty "1" *-- "*" Specialty
+Specialty "1" *-- "*" Group
+Group "1" o-- "*" Student
+TeachingAssignment "*" --> "1" Subject
+TeachingAssignment "*" --> "1" Teacher
+TeachingAssignment "*" --> "1" Group
+Student "1" *-- "*" Grade
+Grade "*" --> "1" TeachingAssignment
+Student "1" *-- "*" AcademicDebt
+ScheduleEntry "*" --> "1" TeachingAssignment
+User "0..1" --> "0..1" Student
+User "0..1" --> "0..1" Teacher
+Student "1" *-- "*" Notification
+
+' ---- singleton ----
+AppConfig ..> SingletonMeta : metaclass
+Database ..> SingletonMeta : metaclass
+EventBus ..> SingletonMeta : metaclass
+ReportCache ..> SingletonMeta : metaclass
+Database --> AppConfig
+
+' ---- factory method ----
+AssessmentCreator <|-- ExamAssessmentCreator
+AssessmentCreator <|-- CreditAssessmentCreator
+Assessment <|-- ExamAssessment
+Assessment <|-- CreditAssessment
+ExamAssessmentCreator ..> ExamAssessment : creates
+CreditAssessmentCreator ..> CreditAssessment : creates
+
+' ---- strategy ----
+GpaCalculator o--> GpaStrategy
+GpaStrategy <|.. ArithmeticMeanStrategy
+GpaStrategy <|.. CreditWeightedStrategy
+GpaService --> GpaCalculator
+GpaService --> SettingsService
+
+' ---- state ----
+StudentContext o--> StudentState
+StudentContext --> Student
+StudentState <|-- ActiveState
+StudentState <|-- DebtorState
+StudentState <|-- ExpelledState
+
+' ---- chain ----
+GradeValidator o--> GradeValidator : next
+GradeValidator <|-- ScoreRangeValidator
+GradeValidator <|-- StudentStatusValidator
+GradeValidator <|-- GroupMembershipValidator
+GradeValidator <|-- AlreadyPassedValidator
+GradeValidator <|-- AttemptLimitValidator
+StudentStatusValidator ..> StudentContext
+
+' ---- observer ----
+EventBus o--> "*" EventListener
+EventListener <|.. DebtTracker
+EventListener <|.. GpaRecalculator
+EventListener <|.. StudentNotifier
+EventListener <|.. ReportCacheInvalidator
+DebtTracker ..> StudentContext
+DebtTracker ..> AcademicDebt
+GpaRecalculator ..> GpaService
+StudentNotifier ..> Notification
+ReportCacheInvalidator ..> ReportCache
+
+' ---- facade ----
+AcademicFacade --> GradeValidator
+AcademicFacade --> AssessmentCreator
+AcademicFacade --> EventBus
+AcademicFacade --> GpaService
+AcademicFacade --> SettingsService
+AcademicFacade ..> Grade
+StudentService ..> StudentContext
+
+' ---- builder ----
+ScheduleService --> ScheduleDirector
+ScheduleService --> ScheduleBuilder
+ScheduleDirector o--> ScheduleBuilder
+ScheduleBuilder ..> ScheduleEntry : builds
+
+' ---- template method + decorator ----
+Report <|-- GroupPerformanceReport
+Report <|-- CoursePerformanceReport
+Report <|-- TeacherStatisticsReport
+Report <|-- AcademicDebtReport
+Report <|-- ReportDecorator
+ReportDecorator o--> Report : wraps
+ReportDecorator <|-- CachedReport
+ReportDecorator <|-- TimedReport
+CachedReport --> ReportCache
+ReportFactory ..> Report : creates
+
+' ---- adapter ----
+ReportExporter <|.. CsvExportAdapter
+ReportExporter <|.. JsonExportAdapter
+CsvExportAdapter --> csvwriter
+JsonExportAdapter --> jsonmod
+@enduml

@@ -1,0 +1,37 @@
+@startuml architecture
+skinparam componentStyle rectangle
+skinparam shadowing false
+top to bottom direction
+
+package "Клієнт (браузер)" #F5F8FF {
+  [SPA: HTML + CSS + JavaScript\n(кабінети студента, викладача,\nадмін-панель, звіти)] as SPA
+}
+
+package "Сервер FastAPI" #FFFFFF {
+  [REST-контролери\n(app/api)] as API
+  [Авторизація\n(токен, ролі)] as Auth
+  [Сервіси + AcademicFacade\n(app/services)] as SVC
+  [Домен: оцінювання, середній бал,\nстатус студента, валідація\n(app/domain)] as DOM
+  [Шина подій та підписники\n(app/events)] as EV
+  [Розклад: Builder / Director\n(app/schedule)] as SCH
+  [Звіти: Template Method,\nDecorator, Adapter (app/reports)] as REP
+  [Репозиторії\n(app/repositories)] as REPO
+  [ORM-моделі SQLAlchemy\n(app/models)] as ORM
+}
+
+database "SQLite\n(university.db)" as DB
+
+SPA --> API : HTTP/JSON (REST)\nBearer-токен
+API --> Auth
+API --> SVC
+API --> REP
+SVC --> DOM
+SVC --> SCH
+SVC --> EV : publish
+EV --> SVC : subscribers
+SVC --> REPO
+REP --> REPO
+SCH --> REPO
+REPO --> ORM
+ORM --> DB
+@enduml

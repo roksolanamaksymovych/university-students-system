@@ -1,0 +1,39 @@
+@startuml sequence-grade
+autonumber
+actor "Викладач" as T
+participant "SPA" as UI
+participant "POST /api/grades\n(контролер)" as C
+participant "AcademicFacade" as F
+participant "GradeValidator\n(ланцюжок)" as V
+participant "AssessmentCreator" as A
+participant "EventBus" as B
+participant "DebtTracker" as D
+participant "StudentContext\n(State)" as S
+participant "GpaRecalculator" as G
+participant "StudentNotifier" as N
+database "БД" as DB
+
+T -> UI : вводить бал
+UI -> C : {student_id, assignment_id, score}
+C -> F : record_grade(data, user)
+F -> DB : попередні спроби, налаштування
+F -> V : handle(request)
+V -> V : діапазон → статус → група →\nвже складено → ліміт спроб
+F -> A : creator_for(type).evaluate(score)
+A --> F : GradeResult(ects, national, passed)
+F -> DB : INSERT grade
+F -> B : publish(GradeRecorded)
+B -> D : handle()
+alt оцінка незадовільна і боргу немає
+  D -> DB : INSERT academic_debt
+  D -> S : on_debt_opened()  (Active → Debtor)
+  D -> B : publish(DebtOpened)
+else складено і є відкритий борг
+  D -> DB : UPDATE academic_debt (closed)
+  D -> S : on_debts_cleared()  (Debtor → Active)
+  D -> B : publish(DebtClosed)
+end
+B -> G : handle() → перерахунок середнього балу (Strategy)
+B -> N : handle() → сповіщення студенту
+C --> UI : 201 GradeOut
+@enduml
